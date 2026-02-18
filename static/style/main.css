@@ -1,0 +1,57 @@
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	border: 0;
+	outline: 0;
+	padding: 0;
+	color: inherit;
+	font: inherit
+}
+
+html {
+	height: 100%;
+	width: 100%;
+	user-select: none;
+	cursor: default;
+	overflow: hidden;
+}
+
+body {
+	height: 100%
+}
+
+div.canvas>canvas {
+	position: absolute;
+	/* box-shadow: 0 0 0 2px #444 */
+}
+
+div.canvas {
+	height: calc(100% - 42px);
+	width: 100%;
+	background-image: url(static/images/bg-light.png);
+	background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACAQMAAABIeJ9nAAAABlBMVEX////Z2dl4b8nnAAAADElEQVQI12NwYGgAAAFEAMHrWQMJAAAAAElFTkSuQmCC)
+}
+
+div.canvas>canvas {
+	image-rendering: pixelated
+}
+
+div.canvas {
+	border: 2px solid #FFF
+}
+
+div.canvas {
+	position: relative
+}
+
+html {
+	color: #444;
+	font-family: "Segoe UI";
+	font-size: 13px
+}
+
+canvas {
+	image-rendering: pixelated
+}

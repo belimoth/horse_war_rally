@@ -1,0 +1,165 @@
+<!doctype html>
+<html>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=0">
+<title>HORSE WAR</title>
+<link rel="stylesheet" href="static/style/main.css">
+<body>
+
+<div id=main class=main>
+	<div id=canvas class=canvas><canvas id=canvasDisplay style="position:absolute;width:480px;height:370px;left:0;top:0;" width=960 height=740></canvas></div>
+</div>
+
+<div id=offscreen hidden>
+	<img id=picnic src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQAAQMAAABF07nAAAAABlBMVEX////Z2dl4b8nnAAAC+0lEQVR42uzQAQnAQBDEwPdveisjhRtiYMh7awMAAOgBuz4AAADgBwIAAIAdDwAAoAf0AgAAgB0PAACgB/QCAACAHQ8AAKAH9AIAAIAdDwAAoAf0AgAAgB0PAACgB/QCAACAHQ8AAKAH9AIAAIAdDwAAoAf0AgAAgB0PAACgB/QCAACAHQ8AAKAH9AIAAIAdDwAAoAf0AgAAgB0PAACgB/QCAACAHQ8AAKAH9AIAAIAdDwAAoAf0AgAAgB0PAACgB/QCAACAHQ8AAKAH9AIAAIAdDwAAoAf0AgAAgB0PAACgB/QCAACAHQ8AAKAH9AIAAIAdDwAAoAf0AgAAgB0PAACgB/QCAACAHQ8AAKAH9AIAAIAdDwAAoAf0AgAAgB0PAACgB/QCAACAHQ8AAKAH9AIAAIAdDwAAoAf0AgAAgB0PAACgB/QCAACAHQ8AAKAH9AIAAIAdDwAAoAf0AgAAgB3vY3eOiQAAYBgI+VfdyvghHAYQEBDoA/1AQEDgxgkICPSBfiAgIHDjBAQE+kA/EBAQuHECAgJ9oB8ICAjcOAEBgT7QDwQEBG6cgIBAH+gHAgICN05AQKAP9AMBAYEbJyAg0Af6gYCAwI0TEBDoA/1AQEDgxgkICPSBfiAgIHDjBAQE+kA/EBAQuHECAgJ9oB8ICAjcOAEBgT7QDwQEBG6cgIBAH+gHAgICN05AQKAP9AMBAYEbJyAg0Af6gYCAwI0TEBDoA/1AQEDgxgkICPSBfiAgIHDjBAQE+kA/EBAQuHECAgJ9oB8ICAjcOAEBgT7QDwQEBG6cgIBAH+gHAgICN05AQKAP9AMBAYEbJyAg0Af6gYCAwI0TEBDoA/1AQEDgxgkICPSBfiAgIHDjBAQE+kA/EBAQuHECAgJ9oB8ICAjcOAEBgT7QDwQEBG6cgIBAH+gHAt/uHBMBAMAwEPKvupXxQzgMICBw4wQEBPpAPxAQELhxAgICfaAfCAgI3DgBAYE+0A8EBARunICAQB/oBwICAjdOQEAgDzzH/w7ywjK5mQAAAABJRU5ErkJggg==">
+	<canvas id=canvas-render></canvas>
+</div>
+
+<script src=static/script/reset.js></script>
+<script src=static/script/canvas.js></script>
+<script src=static/script/app.js></script>
+<script src=static/script/data.js></script>
+<script src=static/script/input.js></script>
+
+<script>
+
+let title_i = 0;
+
+let field = {
+	x : 0, y :0,
+	size : { x : 480, y : 240 },
+};
+
+let player = {
+	time : 0,
+	car : car.tank, car_i : 0,
+	f : 0, s : 0, g : 0,
+	x : 100, y :120, z : 0,
+	dx : 0, dy : 0, dz : 0,
+	dx_run : 0, dx_run_t : 0,
+
+	is_punching : false,
+};
+
+function player_draw_frame( context, car, k, kk, x, y ) {
+	x = Math.floor( x );
+	y = Math.floor( y );
+
+	context.setTransform( 1, 0, 0, 1, 0, 0 );
+
+	let image = car.image;
+
+	let count = image.count ? image.count : 32;
+	let w = image.width / count;
+	let h = image.height;
+	let a = Math.floor( k * count / 360 );
+	context.drawImage( image, a * w, 0, w, 80, x - w / 2, y - h / 2, w, 80 );
+
+	image = car.image_turret;
+
+	if ( image ) {
+		let count = image.count ? image.count : 32;
+		let w = image.width / count;
+		let h = image.height;
+		let a = Math.floor( kk * count / 360 );
+		let z = image.z ? image.z : 0;
+		context.drawImage( image, a * w, 0, w, 80, x - w / 2, y - h / 2 + z, w, 80 );
+	}
+}
+
+function player_draw( context ) {
+	let x = player.x + field.x;
+	let y = player.y + field.y + 4;
+	y = player.y + field.y - Math.floor( player.z );
+	let a = player.f;
+	if ( player.car.angle ) a = ( a - player.car.angle + 360 ) % 360;
+
+	player_draw_frame( context, player.car, a, player.g, x, y );
+}
+
+function game_draw( context ) {
+	if ( app.menu == 0 ) {
+		// let x = Math.floor( ( app.display.size.x - data.image.title[0].width  ) / 2 )
+		// let y = Math.floor( ( app.display.size.y - data.image.title[0].height ) / 2 );
+		// context.drawImage( data.image.title[title_i], x, y );
+	} else {
+
+		player_draw( context );
+
+		actor.forEach( function( el, i ) {
+			let k = el.time % 360;
+			player_draw_frame( context, el.car, k, k, el.x, el.y );
+		});
+
+	}
+}
+
+let boost = 1;
+
+var x_hold = 0;
+
+function game_step() {
+	input_step();
+
+	//
+
+	if ( app.time % 16 == 0 ) title_i = Math.min( title_i + 1, 8 );
+	if ( app.menu == 0 ) return;
+
+	//
+
+	actor.forEach( function( el, i ) { el.time += 1; });
+	player.time += 1;
+
+	// 2432 / 32
+
+	if ( app.input.l && ! app.input_previous.l ) x_hold = app.input.x;
+
+	if ( app.input.l ) {
+		player.f = ( player.f + x_hold * 2 + 360 ) % 360;
+	}
+
+	if ( app.input.l && ! app.input.r ) {
+		player.g = ( player.g + x_hold * 2 + 360 ) % 360;
+		if ( app.input.x ) player.g = ( player.g + app.input.x * 2 + 360 ) % 360;
+	}
+
+	if ( ! app.input.l && app.input.r ) {
+		if ( app.input.x ) player.f = ( player.f + app.input.x * 2 + 360 ) % 360;
+		if ( app.input.y ) player.s = player.s + app.input.y * 0.05;
+	}
+
+	if ( ! app.input.l && ! app.input.r ) {
+		if ( app.input.x ) player.f = ( player.f + app.input.x * 2 + 360 ) % 360;
+		if ( app.input.x ) player.g = ( player.g + app.input.x * 2 + 360 ) % 360;
+		if ( app.input.y ) player.s = player.s + app.input.y * 0.05;
+		// player.g = player.f;
+	}
+
+	if ( ! app.input.l && app.input.y == 0) {
+		player.s = player.s * 0.95;
+	}
+
+	if ( app.input.a && ! app.input_previous.a ) player.car_i = ( player.car_i + 1 ) % car.all.length;
+	player.car = car.all[ player.car_i ];
+
+
+	player.dx = player.dx * 0.95 + 0.05 * Math.cos( player.f * 2 * Math.PI / 360 ) * player.s * -1;
+	player.dy = player.dy * 0.95 + 0.05 * Math.sin( player.f * 2 * Math.PI / 360 ) * player.s * -1;
+
+	//
+
+	player.x = player.x + player.dx;
+	player.y = player.y + player.dy * Math.cos( 60 * 2 * Math.PI / 360 );
+
+	player.x = Math.max( 0, player.x );
+	player.x = Math.min( field.size.x, player.x );
+	player.y = Math.max( 0, player.y );
+	player.y = Math.min( field.size.y, player.y );
+	player.z = Math.max( 0, player.z - player.dz );
+}
+
+app.ready = true;
+
+</script>
